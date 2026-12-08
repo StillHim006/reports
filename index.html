@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إضافة تقرير جديد</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📝 إضافة تقرير جديد</h1>
+
+    <form id="reportForm">
+      <div class="form-group">
+        <label for="studentName">اسم الطالب الثلاثي</label>
+        <input type="text" id="studentName" name="student_name" placeholder="مثال: أحمد محمد علي" required>
+      </div>
+
+      <div class="form-group">
+        <label for="reportName">اسم التقرير</label>
+        <input type="text" id="reportName" name="report_name" placeholder="مثال: تقرير عن Widgets" required>
+      </div>
+
+      <button type="submit" id="submitBtn">حفظ البيانات</button>
+    </form>
+
+    <div id="message" class="message"></div>
+
+    <p style="text-align: center; margin-top: 20px;">
+      <a href="reports.html">📊 عرض جميع التقارير</a>
+    </p>
+  </div>
+
+  <script>
+    // ✅ رابط Web App الفعلي
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxQonqgRu-vH24nCpAJllNa3_i0YmwVgzRqcTPALTRHh4WFBQo69KQ8ODLfZSz2nUMS1Q/exec';
+
+    const form = document.getElementById('reportForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const messageDiv = document.getElementById('message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جارٍ الحفظ...';
+      messageDiv.className = 'message';
+      messageDiv.style.display = 'none';
+
+      const formData = new FormData(form);
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const result = await response.json();
+
+        if (result.status === 'success') {
+          messageDiv.className = 'message success';
+          messageDiv.textContent = '✅ تم حفظ التقرير بنجاح!';
+          form.reset();
+        } else {
+          messageDiv.className = 'message error';
+          messageDiv.textContent = '❌ خطأ: ' + (result.message || 'حدث خطأ غير متوقع');
+        }
+      } catch (error) {
+        messageDiv.className = 'message error';
+        messageDiv.textContent = '❌ فشل الاتصال بالخادم. تحقق من الرابط والاتصال.';
+        console.error(error);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'حفظ البيانات';
+        messageDiv.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

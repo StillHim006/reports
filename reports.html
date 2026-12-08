@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المشاريع المقترحة</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📋 المشاريع المقترحة</h1>
+
+    <div class="table-wrapper">
+      <table id="reportsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>اسم الطالب الثلاثي</th>
+            <th>اسم التقرير</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr>
+            <td colspan="3" class="loading">جارٍ تحميل البيانات...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn">🔄 إعادة تحميل</button>
+
+    <p style="text-align: center; margin-top: 20px;">
+      <a href="index.html">➕ إضافة تقرير جديد</a>
+    </p>
+  </div>
+
+  <script>
+    // ✅ رابط Web App الفعلي
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxQonqgRu-vH24nCpAJllNa3_i0YmwVgzRqcTPALTRHh4WFBQo69KQ8ODLfZSz2nUMS1Q/exec';
+
+    const tableBody = document.getElementById('tableBody');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    async function fetchReports() {
+      tableBody.innerHTML = `<tr><td colspan="3" class="loading">جارٍ تحميل البيانات...</td></tr>`;
+
+      try {
+        const response = await fetch(`${WEB_APP_URL}?action=getData&_=${Date.now()}`);
+        const data = await response.json();
+
+        if (!Array.isArray(data)) {
+          throw new Error('البيانات المستلمة ليست مصفوفة');
+        }
+
+        if (data.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="3" class="loading">لا توجد تقارير مسجلة بعد.</td></tr>`;
+          return;
+        }
+
+        tableBody.innerHTML = data.map((item, index) => `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHtml(item.student_name || '—')}</td>
+            <td>${escapeHtml(item.report_name || '—')}</td>
+          </tr>
+        `).join('');
+
+      } catch (error) {
+        console.error(error);
+        tableBody.innerHTML = `<tr><td colspan="3" class="loading" style="color:#e74c3c;">❌ فشل تحميل البيانات. تأكد من الرابط والاتصال.</td></tr>`;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.addEventListener('DOMContentLoaded', fetchReports);
+    refreshBtn.addEventListener('click', fetchReports);
+  </script>
+</body>
+</html>
